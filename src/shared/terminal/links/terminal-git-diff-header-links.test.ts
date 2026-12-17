@@ -23,4 +23,18 @@ describe('terminal git diff header paths', () => {
     expect(unprefixed('copy from src/app.ts')).toEqual([[10, 20]])
     expect(unprefixed('copy to src/app.ts')).toEqual([[8, 18]])
   })
+
+  it('guesses the renamed repo-root path from git brace rename notation', () => {
+    const renamed = (lineText: string) =>
+      extractTerminalFileLinkReadings(lineText).repoRootGuesses.map(
+        ({ pathText, startIndex, endIndex }) => [pathText, startIndex, endIndex]
+      )
+
+    expect(renamed(' rename src/{old => new}/app.ts (100%)')).toEqual([['src/new/app.ts', 8, 31]])
+    expect(renamed(' src/c/{ => button}/Button.tsx | 0')).toEqual([
+      ['src/c/button/Button.tsx', 1, 30]
+    ])
+    expect(renamed(' rename src/{sub => }/app.ts (100%)')).toEqual([['src/app.ts', 8, 28]])
+    expect(renamed(' src/my dir/{x y.ts => z w.ts} | 0')).toEqual([['src/my dir/z w.ts', 1, 30]])
+  })
 })
