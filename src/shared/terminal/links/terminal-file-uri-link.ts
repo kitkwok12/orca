@@ -6,13 +6,12 @@ import type { ParsedTerminalFileLink } from './terminal-links'
 const MAX_FILE_URI_LENGTH = 2048
 // Bound file URI candidates before URL parsing/filesystem probes so dumped tokens cannot stall hover.
 // Why one slash: Java's File.toURI() (the Nu Html Checker, for one) prints `file:/home/a.html` and `file:/C:/a.html`.
-const FILE_URI_TOKEN = /file:\/\/?[^\s"`<>|]{1,2049}/
-const FILE_URI_REGEX = new RegExp(`\\b${FILE_URI_TOKEN.source}`, 'gi')
-const FILE_URI_DESTINATION_REGEX = new RegExp(`^${FILE_URI_TOKEN.source}$`, 'i')
+const FILE_URI_REGEX = /\bfile:\/\/?[^\s"`<>|。，；：！？、]{1,2049}/gi
+const FILE_URI_DESTINATION_REGEX = /^file:\/\/?[^\s"`<>|]{1,2049}$/i
 // A scheme with no path (`file:/`, `file://` in prose) would otherwise resolve to the filesystem root.
 const SCHEME_ONLY_FILE_URI_REGEX = /^file:\/*$/i
 
-const TRAILING_PROSE_CHARS = new Set(['.', ',', ';', ':', '!', '?', '>', '"', "'", '`'])
+const TRAILING_PROSE_CHARS = new Set('.,;:!?>"\'`')
 
 function trimTrailingProse(uriText: string): string {
   let parentheses = 0

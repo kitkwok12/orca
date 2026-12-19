@@ -13,6 +13,17 @@ describe('plain-text file URIs', () => {
     })
   })
 
+  it.each(['。', '，然後重試。'])('keeps a file URI location before %s', (suffix) => {
+    expect(extractTerminalFileLinks(`請查看 file:///tmp/app.ts:12:3${suffix}`)[0]).toEqual({
+      pathText: '/tmp/app.ts',
+      line: 12,
+      column: 3,
+      startIndex: 4,
+      endIndex: 27,
+      displayText: 'file:///tmp/app.ts:12:3'
+    })
+  })
+
   it.each(['The file:// protocol is blocked', 'see file:/. here'])(
     'does not read a scheme-only file URI as the root in %s',
     (lineText) => {
