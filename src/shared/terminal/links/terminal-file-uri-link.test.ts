@@ -13,6 +13,18 @@ describe('plain-text file URIs', () => {
     })
   })
 
+  it.each([
+    '    at run (file:///app/demo.mjs?v=123:42:7)',
+    '    at async file:///app/demo.mjs?v=123:42:7'
+  ])('keeps the stack position after a Node ESM module query: %s', (frame) => {
+    expect(extractTerminalFileLinks(frame)[0]).toMatchObject({
+      pathText: '/app/demo.mjs',
+      line: 42,
+      column: 7,
+      displayText: 'file:///app/demo.mjs?v=123:42:7'
+    })
+  })
+
   it.each(['The file:// protocol is blocked', 'see file:/. here'])(
     'does not read a scheme-only file URI as the root in %s',
     (lineText) => {

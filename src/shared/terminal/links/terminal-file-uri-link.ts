@@ -1,3 +1,4 @@
+import { parseLineColumn } from '../../file-links/file-link-location'
 import { resolveTerminalFileUrlTarget } from './terminal-file-url-target'
 import type { ParsedTerminalFileLink } from './terminal-links'
 
@@ -97,7 +98,14 @@ export function detectTerminalFileUriLinks(lineText: string): ParsedTerminalFile
     }
     const link = toFileUriLink(trimmed, startIndex)
     if (link) {
-      links.push(link)
+      // Node appends stack coordinates after the entire module URL, including its query or fragment.
+      const position =
+        link.line === null &&
+        /[?#]/.test(trimmed) &&
+        /^\s*at (?:async )?(?:\S.* \()?$/.test(lineText.slice(0, startIndex))
+          ? /:(\d+):(\d+)$/.exec(trimmed)
+          : null
+      links.push(position ? { ...link, ...parseLineColumn(position[1], position[2]) } : link)
     }
   }
   return links
